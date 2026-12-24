@@ -1,3 +1,4 @@
+import { CITY } from './extra';
 import { biomeOf } from './extra';
 import * as T from 'three';
 import type { Settings } from './audio';
@@ -103,7 +104,7 @@ export class WorldView {
   private fall = 0;
   private renderer: T.WebGLRenderer;
   private scene = new T.Scene();
-  private camera = new T.PerspectiveCamera(68, 1, 0.045, 190);
+  private camera = new T.PerspectiveCamera(68, 1, 0.045, 420);
   private hud = new T.Scene();
   private handCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0.05, 12);
   private handGroup = new T.Group();
@@ -194,7 +195,15 @@ export class WorldView {
     const plantMat = this.surface.clone(); plantMat.side = T.DoubleSide;
     const herbs = new T.Mesh(ground.herbs, plantMat);
     herbs.renderOrder = 1; herbs.receiveShadow = true;
-    const water = new T.Mesh(new T.PlaneGeometry(270, 270), new T.ShaderMaterial({
+    for (const [dx, dz, color] of [[-3, 0, 0x3b6fd1], [3, 1.5, 0x3f9e4d], [0, -3, 0xd1568c]]) {
+      const y = this.game.map.height(CITY.x + dx, CITY.z + dz);
+      for (const [h, size, c] of [[0.55, 0.6, color], [1.3, 0.45, 0xf0b98d]]) {
+        const part = new T.Mesh(new T.BoxGeometry(size, h < 1 ? 1.1 : size, size), new T.MeshBasicMaterial({ color: c }));
+        part.position.set(CITY.x + dx, y + h, CITY.z + dz);
+        this.scene.add(part);
+      }
+    }
+    const water = new T.Mesh(new T.PlaneGeometry(560, 560), new T.ShaderMaterial({
       uniforms: this.waterUniforms, vertexShader: skyVertex, fragmentShader: waterFragment,
     }));
     water.rotation.x = -Math.PI / 2;
@@ -396,7 +405,7 @@ export class WorldView {
       const y = g.map.ground(o);
       this.bounds.center.set(o.x, y + (tree ? 4.5 : 0.75), o.z);
       this.bounds.radius = tree ? 5.6 : 1.7;
-      if (!full && !this.frustum.intersectsSphere(this.bounds)) continue;
+      if (!full && (!this.frustum.intersectsSphere(this.bounds) || Math.hypot(o.x - s.player.x, o.z - s.player.z) > 70)) continue;
       this.dummy.position.set(o.x, y, o.z);
       this.dummy.rotation.set(0, -o.yaw, o.hit ? Math.sin(o.hit * 35) * (tree ? 0.035 : 0.09) : 0);
       this.dummy.scale.setScalar(tree ? 0.92 + (i * 11 % 7) * 0.05 : o.kind === 'workbench' ? 1.08 : 1);

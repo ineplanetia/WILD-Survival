@@ -1,3 +1,4 @@
+import { cityCell } from './extra';
 import * as T from 'three';
 import { CELL, EXTENT, TAU, Terrain, randomSource } from './world';
 
@@ -88,7 +89,8 @@ export function island(map: Terrain) {
       // Биомы: восток пустыня, запад лес, север снег, юг поля
       const biome = Math.hypot(x, z) < 14 ? 0 : Math.abs(x) > Math.abs(z) ? (x > 0 ? 1 : 2) : (z < 0 ? 3 : 4);
       const lands = [grasses, [0xe8c070, 0xddb35f], [0x4f7f36, 0x42702f], [0xf4f8fb, 0xdfeaf2], [0xd2bd45, 0xdfcb58]];
-      const color = sand ? pick([0xf5d59b, 0xf3ce8d, 0xead196]) : pick(lands[biome]);
+      const town = cityCell(x, z);
+      const color = town ? (town === 2 ? 0x9a6b42 : 0xb0aca0) : sand ? pick([0xf5d59b, 0xf3ce8d, 0xead196]) : pick(lands[biome]);
       g.top(x, y, z, CELL, CELL, color, sand || biome === 1 ? STONE : biome === 3 ? SNOW : GRASS);
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const floor = map.height(x + dx * CELL, z + dz * CELL);
@@ -99,7 +101,7 @@ export function island(map: Terrain) {
         g.face([a,floor,u, b,floor,v, b,lip,v, a,lip,u], sand ? color : 0x92603d, sand ? STONE : SOIL, 0.57);
         if (!sand) g.face([a,lip,u, b,lip,v, b,y,v, a,y,u], color, GRASS, 0.64);
       }
-      if (sand || biome === 1 || biome === 3 || (Math.hypot(x, z) > 22 && rand() < 0.62)) continue;
+      if (town || sand || biome === 1 || biome === 3 || (Math.hypot(x, z) > 22 && rand() < 0.62)) continue;
       const count = 1 + Math.floor(rand() * 3);
       for (let k = 0; k < count; k++) {
         const px = x + (rand() - 0.5) * 1.28, pz = z + (rand() - 0.5) * 1.28;
@@ -296,8 +298,8 @@ export function highlands() {
   const g = new Blocks();
   const rnd = randomSource(2785);
   for (let ring = 0; ring < 2; ring++) {
-    const r = ring ? 55 : 76;
-    const count = 156;
+    const r = ring ? 130 : 155;
+    const count = 390;
     for (let i = 0; i < count; i++) {
       const a = TAU * i / count, x = Math.sin(a) * r, z = -Math.cos(a) * r;
       const peak = Math.max(0, 1 - Math.abs(Math.sin(a * 3 + 0.86))) ** 1.7;

@@ -1,5 +1,6 @@
+import { cityCell } from './extra';
 export const CELL = 1.5;
-export const EXTENT = 40;
+export const EXTENT = 72;
 export const SHORE = 38;
 export const SPAWN = { x: 0, z: 8.4 };
 export const TAU = Math.PI * 2;
@@ -69,12 +70,12 @@ export class Terrain {
       for (let j = -EXTENT; j <= EXTENT; j++) {
         const x = i * CELL;
         const z = j * CELL;
-        const edge = 48 + 1.9 * Math.sin(x * 0.28 + offset) + 1.8 * Math.sin(z * 0.44) - Math.hypot(x, z);
+        const edge = 94 + 1.9 * Math.sin(x * 0.28 + offset) + 1.8 * Math.sin(z * 0.44) - Math.hypot(x, z);
         const lake = Math.hypot((x + 4) * 0.53, z + 10 + 1.6 * Math.sin(x * 0.31)) - 5.7;
         const hills = 2.8 + 1.35 * Math.sin(x * 0.14 + offset) * Math.sin(z * 0.21) + 0.8 * Math.sin((x + z) * 0.16);
         const clearing = clamp((distance({ x, z }, SPAWN) - 5.5) / 6, 0, 1);
         const height = Math.min(edge * 0.29, lake * 0.29, 2 + (hills - 2 + rand() * 0.26) * clearing);
-        this.tiles[(i + EXTENT) * SIZE + j + EXTENT] = Math.max(-1, Math.round(height * 2) / 2);
+        this.tiles[(i + EXTENT) * SIZE + j + EXTENT] = cityCell(x, z) ? (cityCell(x, z) === 2 ? 5 : 2) : Math.max(-1, Math.round(height * 2) / 2);
       }
     }
     for (let pass = 0; pass < 2; pass++) {
@@ -125,10 +126,10 @@ export class Terrain {
     const earlyCrystals = [[-9, -4], [10, -5], [-10, 13], [11, 12], [2, -8]];
     for (const [cx, cz] of earlyCrystals) if (this.height(cx, cz) >= 0.5) put('crystal', cx, cz);
 
-    for (let n = 0; n < 3200 && items.length < 610; n++) {
-      const x = (Math.round(rand() * 46) - 23) * CELL;
-      const z = (Math.round(rand() * 46) - 23) * CELL;
-      if (this.height(x, z) < 1 || distance({ x, z }, SPAWN) < 6.8 || (Math.abs(x) < 4.5 && z >= -4 && z <= 6)) continue;
+    for (let n = 0; n < 16000 && items.length < 2200; n++) {
+      const x = (Math.round(rand() * 114) - 57) * CELL;
+      const z = (Math.round(rand() * 114) - 57) * CELL;
+      if (cityCell(x, z) || this.height(x, z) < 1 || distance({ x, z }, SPAWN) < 6.8 || (Math.abs(x) < 4.5 && z >= -4 && z <= 6)) continue;
       if (items.some(p => Math.abs(p.x - x) < 2.85 && Math.abs(p.z - z) < 2.85)) continue;
       const nearCamp = this.camps.some(c => distance(c, { x, z }) < 5);
       if (nearCamp) continue;
@@ -143,8 +144,8 @@ export class Terrain {
     const mobs: Entity[] = [];
     const rand = randomSource(this.seed + 919);
     let id = 1;
-    for (let n = 0; n < 900 && mobs.filter(m => m.kind === 'deer' || m.kind === 'boar').length < 22; n++) {
-      const x = (rand() - 0.5) * 74, z = (rand() - 0.5) * 74;
+    for (let n = 0; n < 900 && mobs.filter(m => m.kind === 'deer' || m.kind === 'boar').length < 70; n++) {
+      const x = (rand() - 0.5) * 170, z = (rand() - 0.5) * 170;
       if (this.height(x, z) < 1.2 || distance({ x, z }, SPAWN) < 14) continue;
       if (mobs.some(m => distance(m, { x, z }) < 4.2)) continue;
       const boar = mobs.length % 3 === 2;

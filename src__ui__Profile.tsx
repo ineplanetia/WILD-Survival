@@ -1,3 +1,4 @@
+import { Town } from './Town';
 import { useEffect, useState } from 'react';
 import type { Survival } from '../game/Survival';
 import { STORY } from '../game/story';
@@ -22,6 +23,7 @@ export function Profile({ game }: { game: Survival }) {
   const toggle = (v: boolean) => { game.frozen = v; setOpen(v); };
   const box = { position: 'absolute' as const, zIndex: 50, background: 'rgba(10,15,27,.95)', border: '2px solid #ffbf3c', borderRadius: 14 };
   return <>
+    <Town game={game} />
     <button onClick={() => toggle(true)} aria-label="Профиль" style={{ ...box, top: '22%', left: 10, width: 48, height: 48, fontSize: 26 }}>🧙</button>
     {talk && !open && TALK[q] && <button onClick={() => setTalk(false)} style={{ ...box, top: '32%', left: '15%', right: '15%', padding: 12, lineHeight: 1.4 }}>{TALK[q]}</button>}
     {open && <div style={{ ...box, inset: 10, padding: 18, overflowY: 'auto', touchAction: 'pan-y', lineHeight: 1.5 }}>
