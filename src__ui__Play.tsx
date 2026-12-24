@@ -1,3 +1,4 @@
+import { Profile } from './Profile';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { Controls } from '../game/controls';
 import { audio, type Settings } from '../game/audio';
@@ -195,7 +196,7 @@ export default function Play(props: Props) {
     const controls = input.current = new Controls(element, game, () => state.current.pause(), () => state.current.bag());
     controls.sensitivity = state.current.settings.sensitivity / 100;
     let prev = 0, hud = 0, lastSave = 0, frame = 0;
-    let redraw = true, needResize = true, deadSent = false;
+    let redraw = true, needResize = true;
     const scheduleResize = () => { needResize = true; redraw = true; };
     const lose = (e?: Event) => {
       if (e?.type === 'webglcontextlost' && e.cancelable) e.preventDefault();
@@ -250,6 +251,7 @@ export default function Play(props: Props) {
   }, [game]);
 
   return <div className="play-screen">
+    <Profile game={game} />
     <canvas ref={canvas} aria-label="Игровой мир Wildfall"/>
     {!ready && <div className="loading"><Icon name="fire"/>Создаём мир...</div>}
     {ready && !paused && <Hud game={game} settings={settings} pause={props.pause} bag={props.bag} network={props.network} input={input} session={session} friends={friends}/>}

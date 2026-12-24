@@ -1,3 +1,4 @@
+import { biomeOf } from './extra';
 import * as T from 'three';
 import type { Settings } from './audio';
 import type { Survival } from './Survival';
@@ -496,6 +497,9 @@ export class WorldView {
       if (!view || view.kind !== m.kind) {
         if (view) { this.scene.remove(view.group); view.mat.dispose(); }
         view = this.buildMob(m.kind);
+        const b = biomeOf(m.x, m.z);
+        view.mat.color.setHex([0xffffff, 0xffc070, 0x70a060, 0x9fd0ff, 0xffe66a][b]);
+        view.group.scale.multiplyScalar([1, 0.9, 1.15, 1.25, 1][b]);
         this.mobViews.set(m.id, view);
       }
       this.updateMob(m, view, dt);

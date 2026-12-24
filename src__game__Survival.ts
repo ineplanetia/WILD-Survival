@@ -1,3 +1,4 @@
+import { biomeOf, grantScroll, scrollCount } from './extra';
 import type { Cue } from './audio';
 import { addItem, canPay, countItem, ITEMS, makeSlot, newSlots, payCost, RECIPES, HOTBAR_START, type ItemId, type Recipe, type Slot } from './items';
 import { chapterInfo, STORY } from './story';
@@ -107,6 +108,7 @@ export class Survival {
   speed = 0;
   selected = -1;
   swing = 0;
+  frozen = false;
   hurt = 0;
   heat = false;
   respawnTimer = 0;
@@ -624,7 +626,8 @@ export class Survival {
 
   damageMob(o: Entity, dmg: number) {
     if (o.hp <= 0) return;
-    dmg *= 1 + 0.05 * (this.level - 1);
+    dmg *= 1 + 0.05 * (this.level - 1) + 0.03 * scrollCount();
+    if (o.kind !== 'dragon') dmg /= [1, 1.3, 1.4, 1.7, 1.2][biomeOf(o.x, o.z)];
     o.hp -= dmg;
     o.hit = 0.2;
     if (o.kind === 'boar' || o.kind === 'goblin' || o.kind === 'shaman') o.angry = 18;
@@ -635,6 +638,7 @@ export class Survival {
     const points = o.kind === 'dragon' ? 3000 : o.kind === 'shaman' ? 120 : o.kind === 'goblin' ? 90 : o.kind === 'deer' ? 25 : o.kind === 'boar' ? 45 : o.kind === 'wolf' ? 80 : o.kind === 'ghoul' ? 95 : 190;
     this.s.score += points;
     this.s.kills++;
+    if (points >= 90 && Math.random() < 0.4) grantScroll();
     this.sounds.push('kill');
     this.bursts.push({ x: o.x, z: o.z, y: this.map.ground(o) + (o.alt || 0) + 0.8, color: 0xff8b24, count: o.kind === 'dragon' ? 45 : 18 });
     this.addBlood(o.x, o.z, o.kind === 'dragon' ? 2.2 : 1.2);
@@ -1137,11 +1141,12 @@ export class Survival {
   onScare?: () => void;
 
   update(dt: number, input: Movement) {
+    if (this.frozen && !this.coop) return;
     const s = this.s;
     this.dragonClock += dt;
     this.swing = Math.max(0, this.swing - dt * (this.held?.id === 'katana' ? 5 : 3.1));
     this.hurt = Math.max(0, this.hurt - dt * 1.8);
-    this.noticeTime -= dt; this.bannerTime -= dt; this.cooldown -= dt;
+    this.noticeTime -= dt; this.bannerTime -= dt; this.cooldown -= dt * 0.55;
     if (s.hp <= 0 && this.respawnTimer <= 0) this.respawnTimer = 4;
     if (this.respawnTimer > 0) {
       this.respawnTimer -= dt;
